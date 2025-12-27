@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { User } from '@supabase/supabase-js';
+import { User, AuthChangeEvent } from '@supabase/supabase-js';
 import { grantLoginDiscount } from '../lib/discounts';
 
 interface AuthContextType {
@@ -34,7 +34,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setLoading(false);
       
       // Otorgar descuento cuando el usuario se registra o confirma su email
-      if (session?.user && (event === 'SIGNED_UP' || event === 'TOKEN_REFRESHED')) {
+      const eventType = event as string;
+      if (session?.user && (eventType === 'SIGNED_UP' || eventType === 'TOKEN_REFRESHED')) {
         try {
           // Verificar si el usuario ya tiene un descuento antes de otorgar uno nuevo
           const existingDiscount = await supabase
